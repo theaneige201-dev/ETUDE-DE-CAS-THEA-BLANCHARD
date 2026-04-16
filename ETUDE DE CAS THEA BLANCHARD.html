@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>facebook</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap');
+:root{
+  --blue:#1877f2;--blue-d:#166fe5;--bg:#f0f2f5;
+  --card:#fff;--border:#dadde1;--text:#050505;--muted:#65676b;
+  --red:#fa3e3e;--green:#42b72a;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --serif:'Playfair Display',Georgia,serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:15px;padding-top:56px;}
+.screen{display:none;min-height:calc(100vh - 56px);}
+.screen.active{display:block;}
+
+/* ─── NAVBAR ─── */
+.fb-nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;height:56px;
+  background:white;border-bottom:1px solid var(--border);
+  display:grid;grid-template-columns:240px 1fr 240px;align-items:center;
+  padding:0 12px;box-shadow:0 1px 3px rgba(0,0,0,.1);
+}
+.nav-l{display:flex;align-items:center;gap:8px;}
+.nav-logo{font-size:30px;font-weight:900;color:var(--blue);cursor:pointer;line-height:1;letter-spacing:-1px;}
+.nav-search{
+  background:var(--bg);border-radius:20px;padding:8px 14px 8px 12px;
+  cursor:pointer;display:flex;align-items:center;gap:8px;
+}
+.nav-search svg{width:16px;height:16px;stroke:var(--muted);fill:none;stroke-width:2.5;flex-shrink:0;}
+.nav-search span{font-size:14px;color:var(--muted);}
+.nav-c{display:flex;justify-content:center;gap:2px;}
+.nav-tab{
+  width:114px;height:48px;display:flex;align-items:center;justify-content:center;
+  border-radius:8px;font-size:22px;cursor:pointer;color:var(--muted);
+  transition:background .15s;border-bottom:3px solid transparent;
+}
+.nav-tab:hover{background:var(--bg);}
+.nav-tab.on{color:var(--blue);border-bottom-color:var(--blue);}
+.nav-r{display:flex;align-items:center;justify-content:flex-end;gap:6px;}
+.nav-btn{
+  width:40px;height:40px;border-radius:50%;background:var(--bg);
+  border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:18px;position:relative;
+}
+.nav-btn:hover{background:#e4e6ea;}
+.nav-badge{
+  position:absolute;top:0;right:0;background:var(--red);color:white;
+  font-size:10px;font-weight:800;width:18px;height:18px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;border:2px solid white;
+}
+.nav-av{
+  width:40px;height:40px;border-radius:50%;background:var(--blue);
+  display:flex;align-items:center;justify-content:center;
+  color:white;font-weight:800;font-size:16px;cursor:pointer;flex-shrink:0;
+}
+@media(max-width:740px){.nav-c{display:none;}.nav-search{display:none;}}
+
+/* ─── S1 INTRO ─── */
+#s-intro{max-width:500px;margin:0 auto;padding:16px 16px 80px;}
+
+/* Compose box */
+.compose-card{
+  background:white;border-radius:10px;
+  box-shadow:0 1px 3px rgba(0,0,0,.12);
+  margin-bottom:12px;
+}
+.compose-row{padding:12px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
+.compose-av{width:40px;height:40px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:16px;flex-shrink:0;}
+.compose-ph{
+  flex:1;background:var(--bg);border:1.5px solid var(--border);border-radius:20px;
+  padding:9px 16px;font-size:15px;color:var(--muted);cursor:pointer;
+  transition:border-color .15s;
+}
+.compose-ph:hover{border-color:#b0b3b8;}
+.compose-btns{display:flex;}
+.compose-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 6px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;border-radius:0;transition:background .15s;}
+.compose-btn:hover{background:var(--bg);}
+
+/* Intro post */
+.intro-post{
+  background:white;border-radius:10px;
+  box-shadow:0 1px 3px rgba(0,0,0,.12);
+  overflow:hidden;
+}
+.intro-post-hd{padding:12px 14px;display:flex;align-items:center;gap:10px;}
+.intro-post-av{
+  width:40px;height:40px;border-radius:50%;
+  background:#e4e6ea;display:flex;align-items:center;
+  justify-content:center;font-size:18px;flex-shrink:0;
+}
+.intro-post-name{font-size:15px;font-weight:700;color:var(--text);}
+.intro-post-meta{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:4px;margin-top:1px;}
+.intro-post-meta svg{width:12px;height:12px;stroke:var(--muted);fill:none;stroke-width:2;}
+
+/* Cover image - big, clean */
+.intro-cover{
+  width:100%;height:264px;
+  background:linear-gradient(155deg, #1877f2 0%, #0a3d7a 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.intro-cover::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 50% 30%, rgba(255,255,255,.06) 0%, transparent 70%);
+}
+/* Union Jack lines */
+.intro-cover::after{
+  content:'';position:absolute;inset:0;opacity:.06;
+  background:
+    linear-gradient(to right, transparent 45%, white 45%, white 55%, transparent 55%),
+    linear-gradient(to bottom, transparent 40%, white 40%, white 60%, transparent 60%),
+    linear-gradient(45deg, transparent 40%, white 40%, white 45%, transparent 45%,transparent 55%,white 55%,white 60%,transparent 60%),
+    linear-gradient(-45deg, transparent 40%, white 40%, white 45%, transparent 45%,transparent 55%,white 55%,white 60%,transparent 60%);
+}
+.cover-text{position:relative;text-align:center;}
+.cover-day{font-family:var(--serif);font-size:64px;font-weight:900;color:white;line-height:1;text-shadow:0 2px 20px rgba(0,0,0,.25);letter-spacing:-1px;}
+.cover-year{font-size:20px;color:rgba(255,255,255,.8);letter-spacing:4px;text-transform:uppercase;margin-top:6px;}
+.cover-sub{font-size:11px;color:rgba(255,255,255,.55);letter-spacing:3px;text-transform:uppercase;margin-top:8px;}
+
+.intro-post-body{padding:12px 14px 4px;font-size:15px;color:var(--text);line-height:1.65;}
+.intro-react-row{
+  padding:8px 14px 4px;font-size:13px;color:var(--muted);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.react-emojis-row{display:flex;align-items:center;gap:0;}
+.re-bubble{
+  width:20px;height:20px;border-radius:50%;border:2px solid white;
+  display:flex;align-items:center;justify-content:center;font-size:12px;
+  background:#1877f2;margin-right:-3px;
+}
+.intro-actions-row{display:flex;border-top:1px solid var(--bg);}
+.iact{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px;font-size:14px;font-weight:700;color:var(--muted);
+  cursor:pointer;transition:background .15s;border:none;background:none;font-family:var(--sans);
+}
+.iact:hover{background:var(--bg);}
+.iact.liked{color:var(--blue);}
+.iact.liked .pact-icon{animation:popLike .3s cubic-bezier(.175,.885,.32,1.275);}
+@keyframes popLike{0%{transform:scale(1)}50%{transform:scale(1.45)}100%{transform:scale(1)}}
+.intro-cta-row{padding:10px 14px 14px;display:flex;gap:8px;}
+.btn-fb{flex:1;background:var(--blue);color:white;border:none;border-radius:8px;padding:11px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--sans);transition:background .15s;}
+.btn-fb:hover{background:var(--blue-d);}
+.btn-fb-s{flex:1;background:#e4e6ea;color:var(--text);border:none;border-radius:8px;padding:11px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--sans);transition:background .15s;}
+.btn-fb-s:hover{background:#d8dadf;}
+
+/* ─── S2 PAGES ─── */
+#s-pages{max-width:660px;margin:0 auto;padding:24px 16px 80px;}
+.onboard-card{background:white;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.12);padding:20px;margin-bottom:14px;}
+.onboard-h{font-size:20px;font-weight:800;margin-bottom:4px;}
+.onboard-sub{font-size:14px;color:var(--muted);margin-bottom:18px;}
+.counter-bar{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:8px;padding:10px 14px;margin-bottom:18px;}
+.c-dots{display:flex;gap:6px;}
+.c-dot{width:10px;height:10px;border-radius:50%;background:#dadde1;transition:background .2s;}
+.c-dot.on{background:var(--blue);}
+.counter-txt{font-size:14px;color:var(--muted);}
+.counter-txt span{color:var(--text);font-weight:700;}
+.pages-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:16px;}
+.page-card{background:white;border:1.5px solid var(--border);border-radius:10px;padding:14px 10px;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;text-align:center;gap:7px;user-select:none;position:relative;}
+.page-card:hover{background:#f0f8ff;border-color:#90b8f8;}
+.page-card.sel{background:#e8f0fe;border-color:var(--blue);box-shadow:0 0 0 2px rgba(24,119,242,.2);}
+.page-card.dis{opacity:.35;pointer-events:none;}
+.p-check{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--blue);color:white;font-size:11px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .15s;}
+.page-card.sel .p-check{opacity:1;}
+.p-emoji{font-size:28px;line-height:1;}
+.p-name{font-size:13px;font-weight:700;color:var(--text);line-height:1.3;}
+.p-type{font-size:11px;color:var(--muted);}
+.btn-continue{width:100%;background:var(--blue);color:white;border:none;border-radius:8px;padding:12px;font-size:15px;font-weight:700;cursor:pointer;font-family:var(--sans);opacity:.35;pointer-events:none;transition:all .2s;}
+.btn-continue.ok{opacity:1;pointer-events:all;}
+.btn-continue.ok:hover{background:var(--blue-d);}
+
+/* ─── S3 FEED ─── */
+.feed-wrap{max-width:590px;margin:0 auto;padding:24px 16px 80px;}
+.feed-profile-card{background:white;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.1);padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.feed-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:16px;flex-shrink:0;}
+.feed-name{font-size:15px;font-weight:700;}
+.feed-sub{font-size:12px;color:var(--muted);}
+.feed-badge{margin-left:auto;background:#e8f0fe;color:var(--blue);font-size:11px;font-weight:700;padding:4px 10px;border-radius:12px;white-space:nowrap;}
+
+.fb-post{background:white;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.1);margin-bottom:12px;animation:rise .35s ease both;}
+@keyframes rise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+.fb-post:nth-child(2){animation-delay:.1s;}
+.fb-post:nth-child(3){animation-delay:.2s;}
+.fb-post:nth-child(4){animation-delay:.3s;}
+
+.post-hd{padding:12px 14px 0;display:flex;align-items:center;gap:10px;}
+.post-av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.post-author{font-size:15px;font-weight:700;}
+.post-meta{font-size:12px;color:var(--muted);}
+.post-opts{margin-left:auto;font-size:24px;color:var(--muted);cursor:pointer;padding:4px;border-radius:50%;line-height:1;}
+.post-opts:hover{background:var(--bg);}
+.post-body{padding:10px 14px 8px;font-size:15px;line-height:1.65;color:var(--text);}
+.post-source{padding:0 14px 8px;font-size:12px;color:var(--muted);font-style:italic;}
+.post-img img{width:100%;display:block;}
+
+.target-tag{display:none;margin:0 14px 10px;background:#fff4f4;border:1px solid #f5c2c7;border-radius:4px;padding:6px 10px;font-size:10px;color:#842029;letter-spacing:.5px;font-family:monospace;}
+.show-targets .target-tag{display:block;}
+
+.react-row{padding:8px 14px 4px;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--muted);}
+.react-c{margin-left:5px;cursor:pointer;}
+.react-c:hover{text-decoration:underline;}
+
+.post-actions{display:flex;border-top:1px solid #f0f2f5;margin:0 14px;padding:4px 0;}
+.pact{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px;border-radius:6px;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer;transition:all .15s;border:none;background:none;font-family:var(--sans);user-select:none;}
+.pact:hover{background:var(--bg);}
+.pact.liked{color:var(--blue);}
+.pact.liked .pact-icon{display:inline-block;animation:popLike .3s cubic-bezier(.175,.885,.32,1.275);}
+
+/* Ad */
+.ad-media img{width:100%;display:block;border-top:1px solid var(--border);}
+.ad-css-leave{
+  background:linear-gradient(150deg,#be0000 0%,#880000 100%);
+  padding:28px 24px;display:flex;flex-direction:column;gap:12px;
+  border-top:1px solid var(--border);
+}
+.ad-css-leave-flag{display:flex;gap:2px;align-items:center;margin-bottom:4px;}
+.ad-css-leave-flag-r{width:22px;height:14px;background:#cc0001;border:1px solid rgba(255,255,255,.4);}
+.ad-css-leave-flag-b{width:30px;height:14px;background:#003082;border:1px solid rgba(255,255,255,.4);}
+.ad-css-leave-tag{font-size:10px;font-weight:800;color:rgba(255,255,255,.7);letter-spacing:2px;text-transform:uppercase;}
+.ad-css-leave-h{font-size:22px;font-weight:900;color:white;line-height:1.2;}
+.ad-css-leave-p{font-size:14px;color:rgba(255,255,255,.85);line-height:1.55;}
+.ad-css-leave-cta{align-self:flex-start;background:white;color:#be0000;border:none;border-radius:6px;padding:9px 20px;font-size:14px;font-weight:800;cursor:pointer;font-family:var(--sans);}
+
+.ad-cnt{padding:10px 14px 12px;}
+.ad-domain{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
+.ad-desc{font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:8px;}
+.ad-cta-btn{background:#e4e6ea;color:var(--text);border:none;border-radius:6px;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--sans);}
+.ad-label{font-size:11px;color:var(--muted);padding:4px 14px 10px;font-family:monospace;}
+
+.reveal-btn{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#050505;color:white;border-radius:24px;padding:13px 28px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--sans);border:none;box-shadow:0 4px 20px rgba(0,0,0,.35);z-index:500;white-space:nowrap;transition:all .2s;}
+.reveal-btn:hover{background:#1a1a1a;transform:translateX(-50%) translateY(-2px);}
+
+/* ─── S4 REVEAL ─── */
+#s-reveal{max-width:700px;margin:0 auto;padding:24px 16px 80px;}
+.reveal-alert{background:#fff4f4;border:1px solid #f5c2c7;border-radius:10px;padding:18px;margin-bottom:14px;display:flex;gap:14px;}
+.r-icon{font-size:28px;flex-shrink:0;}
+.r-h{font-size:17px;font-weight:800;color:#842029;margin-bottom:4px;}
+.r-body{font-size:14px;color:#6a1b1b;line-height:1.55;}
+.trace-card{background:white;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.1);padding:20px;margin-bottom:14px;}
+.trace-h{font-size:17px;font-weight:800;margin-bottom:14px;}
+.trace-pages{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+.trace-page{background:var(--bg);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:13px;display:flex;align-items:center;gap:6px;}
+.tr-arrow{color:#c0392b;}
+.tr-trait{font-size:11px;color:#c0392b;font-weight:700;}
+.trace-result{background:#fff4f4;border-radius:8px;padding:14px 16px;display:flex;align-items:center;gap:14px;}
+.tr-letter{font-family:var(--serif);font-size:52px;font-weight:900;color:#c0392b;flex-shrink:0;line-height:1;}
+.tr-h{font-size:15px;font-weight:800;margin-bottom:3px;}
+.tr-p{font-size:13px;color:var(--muted);line-height:1.5;}
+.profiles-card{background:white;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.1);padding:20px;margin-bottom:14px;}
+.p-card-h{font-size:20px;font-weight:800;margin-bottom:4px;}
+.p-card-sub{font-size:14px;color:var(--muted);margin-bottom:18px;}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;}
+.pcard{border:1.5px solid var(--border);border-radius:10px;overflow:hidden;}
+.pcard.you{border-color:var(--blue);box-shadow:0 0 0 2px rgba(24,119,242,.15);}
+.pcard-hd{padding:14px;display:flex;align-items:center;gap:10px;background:var(--bg);}
+.pcard-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.pcard-nm{font-size:14px;font-weight:800;line-height:1.2;}
+.pcard-sub{font-size:12px;color:var(--muted);}
+.you-badge{margin-left:auto;background:var(--blue);color:white;font-size:10px;font-weight:800;padding:3px 8px;border-radius:10px;flex-shrink:0;}
+.pcard-msgs{padding:14px;display:flex;flex-direction:column;gap:8px;}
+.pmsg{border-left:3px solid;border-radius:0 6px 6px 0;padding:8px 10px;font-size:12px;color:var(--muted);line-height:1.5;background:var(--bg);}
+.pmsg-lbl{font-size:9px;font-weight:800;letter-spacing:.5px;margin-bottom:3px;text-transform:uppercase;}
+.reveal-row{display:flex;gap:10px;flex-wrap:wrap;}
+.btn-ghost{background:white;color:var(--text);border:1.5px solid var(--border);border-radius:8px;padding:10px 20px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--sans);transition:all .15s;}
+.btn-ghost:hover{background:var(--bg);}
+
+/* ─── S5 ANALYSE ─── */
+#s-analyse{max-width:760px;margin:0 auto;padding:24px 16px 80px;}
+.notes-card{background:white;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.12);padding:36px 40px;margin-bottom:14px;}
+@media(max-width:600px){.notes-card{padding:20px 18px;}}
+.notes-meta{display:flex;align-items:center;gap:12px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border);}
+.notes-av{width:46px;height:46px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;color:white;font-size:18px;font-weight:800;flex-shrink:0;}
+.notes-author{font-size:15px;font-weight:800;}
+.notes-date{font-size:13px;color:var(--muted);}
+.notes-follow{margin-left:auto;background:var(--blue);color:white;border:none;border-radius:6px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer;font-family:var(--sans);}
+.notes-title{font-family:var(--serif);font-size:clamp(22px,4vw,34px);font-weight:900;color:var(--text);line-height:1.15;margin-bottom:20px;}
+.notes-actions{display:flex;align-items:center;gap:4px;padding:10px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);margin-bottom:24px;}
+.notes-act{display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:6px;cursor:pointer;font-size:14px;font-weight:700;color:var(--muted);border:none;background:none;font-family:var(--sans);}
+.notes-act:hover{background:var(--bg);}
+.notes-act.liked{color:var(--blue);}
+.like-count-notes{font-size:13px;color:var(--muted);margin-right:auto;padding-left:4px;}
+.notes-sep{margin:28px 0;border:none;border-top:1px solid var(--border);}
+.notes-h{font-size:18px;font-weight:800;margin:28px 0 12px;color:var(--text);}
+.notes-h-roman{color:var(--muted);margin-right:8px;font-weight:400;}
+.notes-p{font-size:15px;color:#333;line-height:1.85;margin-bottom:16px;text-align:justify;text-indent:1.5em;}
+.notes-p sup{font-size:10px;}
+.notes-p sup a{color:var(--blue);text-decoration:none;}
+.notes-p sup a:hover{text-decoration:underline;}
+.fn-section{border-top:1px solid var(--border);padding-top:20px;margin-top:24px;}
+.fn-h{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:14px;}
+.fn-item{display:flex;gap:8px;font-size:12px;color:var(--muted);line-height:1.65;margin-bottom:8px;}
+.fn-num{flex-shrink:0;color:var(--blue);font-weight:700;min-width:18px;}
+</style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ -->
+<nav class="fb-nav">
+  <div class="nav-l">
+    <div class="nav-logo" onclick="goTo('s-intro')">facebook</div>
+    <div class="nav-search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <span>Rechercher</span>
+    </div>
+  </div>
+  <div class="nav-c">
+    <div class="nav-tab on">🏠</div>
+    <div class="nav-tab">📺</div>
+    <div class="nav-tab">👥</div>
+    <div class="nav-tab">🛍️</div>
+  </div>
+  <div class="nav-r">
+    <div class="nav-btn">👤</div>
+    <div class="nav-btn">💬<div class="nav-badge">3</div></div>
+    <div class="nav-btn">🔔<div class="nav-badge">9</div></div>
+    <div class="nav-av" id="global-av">V</div>
+  </div>
+</nav>
+
+<!-- ══ S1 INTRO ══ -->
+<div id="s-intro" class="screen active">
+
+  <div class="compose-card">
+    <div class="compose-row">
+      <div class="compose-av">V</div>
+      <div class="compose-ph">Qu'avez-vous en tête ?</div>
+    </div>
+    <div class="compose-btns">
+      <div class="compose-btn">📷 Photo/vidéo</div>
+      <div class="compose-btn">😊 Humeur/activité</div>
+      <div class="compose-btn">📍 Lieu</div>
+    </div>
+  </div>
+
+  <div class="intro-post">
+    <div class="intro-post-hd">
+      <div class="intro-post-av">🇬🇧</div>
+      <div>
+        <div class="intro-post-name">23 juin 2016</div>
+        <div class="intro-post-meta">
+          Aujourd'hui à 07:00
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg>
+          Public
+        </div>
+      </div>
+    </div>
+
+    <div class="intro-cover">
+      <div class="cover-text">
+        <div class="cover-day">23 juin<br>2016</div>
+        <div class="cover-year">Référendum</div>
+        <div class="cover-sub">Royaume-Uni · Union européenne</div>
+      </div>
+    </div>
+
+    <div class="intro-react-row">
+      <div style="display:flex;align-items:center;gap:4px;">
+        <div class="react-emojis-row">
+          <div class="re-bubble"style="background:#ffffff;">👍</div>
+          <div class="re-bubble" style="background:#ffffff;">❤️</div>
+        </div>
+        <span class="react-c">2 847</span>
+      </div>
+      <div style="cursor:pointer;">812 commentaires · 1,4K partages</div>
+    </div>
+
+    <div class="intro-actions-row">
+      <button class="iact" id="intro-like" onclick="toggleIntroLike(this)">
+        <span class="pact-icon">👍</span> J'aime
+      </button>
+      <button class="iact">💬 Commenter</button>
+      <button class="iact">↗️ Partager</button>
+    </div>
+    <div class="intro-cta-row">
+      <button class="btn-fb" onclick="goTo('s-pages')">Personnaliser mon fil →</button>
+      <button class="btn-fb-s" onclick="goTo('s-analyse')">Analyse</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══ S2 PAGES ══ -->
+<div id="s-pages" class="screen">
+  <div class="onboard-card">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <div style="width:44px;height:44px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:24px;font-weight:900;flex-shrink:0;">f</div>
+      <div>
+        <div style="font-size:16px;font-weight:800;">Bienvenue sur Facebook !</div>
+        <div style="font-size:13px;color:var(--muted);"></div>
+      </div>
+      <div style="margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap;">Étape 2 / 3</div>
+    </div>
+    <div class="onboard-h">Quelles pages souhaitez-vous suivre ?</div>
+    <div class="onboard-sub">Sélectionnez exactement 5 pages.</div>
+    <div class="counter-bar">
+      <div class="c-dots">
+        <div class="c-dot" id="cd-0"></div><div class="c-dot" id="cd-1"></div>
+        <div class="c-dot" id="cd-2"></div><div class="c-dot" id="cd-3"></div>
+        <div class="c-dot" id="cd-4"></div>
+      </div>
+      <div class="counter-txt"><span id="count-num">0</span> / 5 sélectionnées</div>
+    </div>
+    <div class="pages-grid" id="pages-grid"></div>
+    <button class="btn-continue" id="btn-continue" onclick="computeProfile()">Accéder à mon fil d'actualité →</button>
+  </div>
+</div>
+
+<!-- ══ S3 FEED ══ -->
+<div id="s-feed" class="screen">
+  <div class="feed-wrap">
+    <div class="feed-profile-card">
+      <div class="feed-av" id="feed-av">V</div>
+      <div>
+        <div class="feed-name" id="feed-name">Fil personnalisé</div>
+        <div class="feed-sub">23 juin 2016 · Fil d'actualité</div>
+      </div>
+      <div class="feed-badge" id="feed-badge">Profil</div>
+    </div>
+    <div id="feed-posts"></div>
+  </div>
+  <button class="reveal-btn" onclick="revealAndGo()">🔍 Révéler ce qui s'est passé →</button>
+</div>
+
+<!-- ══ S4 REVEAL ══ -->
+<div id="s-reveal" class="screen">
+  <div class="reveal-alert">
+    <div class="r-icon">⚠️</div>
+    <div>
+      <div class="r-h">Vous venez d'être profilé.</div>
+      <div class="r-body">Ces 5 pages semblaient anodines. Chacune portait un tag psychologique invisible. En quelques clics, un algorithme vous a assigné un profil et sélectionné votre réalité du Brexit.</div>
+    </div>
+  </div>
+  <div class="trace-card" id="trace-card"></div>
+  <div class="profiles-card">
+    <div class="p-card-h">Les cinq réalités fabriquées</div>
+    <div class="p-card-sub">Le même référendum. Cinq registres émotionnels distincts. Un seul camp : Leave.</div>
+    <div class="pgrid" id="profiles-grid"></div>
+  </div>
+  <div class="reveal-row">
+    <button class="btn-ghost" onclick="goTo('s-feed')">← Retour au fil</button>
+    <button class="btn-fb" style="flex:1;max-width:260px;" onclick="goTo('s-analyse')">Lire l'analyse →</button>
+  </div>
+</div>
+
+<!-- ══ S5 ANALYSE ══ -->
+<div id="s-analyse" class="screen">
+  <div class="notes-card">
+    <div class="notes-meta">
+      <div class="notes-av">V</div>
+      <div>
+        <div class="notes-author">Étude de cas · Sciences Po Paris</div>
+        <div class="notes-date">23 juin 2016 · Note · 🌍 Public</div>
+      </div>
+      <button class="notes-follow">+ Suivre</button>
+    </div>
+
+    <h1 class="notes-title">Le cas du Brexit</h1>
+
+    <div class="notes-actions">
+      <button class="notes-act" id="analysis-like-btn" onclick="toggleAnalysisLike(this)">
+        <span class="pact-icon">👍</span> J'aime
+      </button>
+      <button class="notes-act">💬 Commenter</button>
+      <button class="notes-act">↗️ Partager</button>
+      <div class="like-count-notes" id="analysis-count">👍 ❤️ 1 247</div>
+    </div>
+
+    <div class="notes-h" style="margin-top:0;">Introduction</div>
+
+    <p class="notes-p">Le 23 juin 2016, 51,9 % des électeurs britanniques votent pour quitter l'Union européenne. Le résultat est serré : seulement 1,3 million de voix d'écart<sup><a href="#fn1">[1]</a></sup>. Assez serré pour que la question se pose : ce scrutin a-t-il été le fruit d'un choix collectif éclairé, ou le produit d'une machinerie informationnelle d'un type nouveau ?</p>
+
+    <p class="notes-p">Dans les semaines qui précèdent le vote, la campagne déborde largement les formats politiques classiques. Elle se déploie dans un environnement numérique où chaque message peut être ciblé. Sur Facebook, des millions d'électeurs voient des posts politiques personnalisés, construits selon ce que leurs comportements numériques ont révélé de leur psychologie<sup><a href="#fn2">[2]</a></sup>. Le problème tient alors à la manière dont le réel peut être découpé et distribué différemment selon les publics.</p>
+
+    <p class="notes-p">Ce dispositif rompt avec la propagande du XX<sup>e</sup> siècle, fondée sur la diffusion d'un même message à une masse indifférenciée. À travers cette étude de cas, il s'agira donc de montrer en quoi le référendum sur le Brexit éclaire un déplacement décisif : celui du martèlement d'un message commun vers une fabrique plus fragmentée des perceptions, dans laquelle la mise en récit du réel est rendue possible par des outils numériques. On examinera d'abord les conditions techniques de cette mutation, avant d'analyser leur usage pendant la campagne du Brexit, pour montrer enfin en quoi ce déplacement fragilise les conditions d'un régime de vérité partagé.</p>
+
+    <hr class="notes-sep">
+    <div class="notes-h"><span class="notes-h-roman">I.</span> Le nouveau milieu de la persuasion</div>
+
+    <p class="notes-p">Tout commence donc par une découverte qui n'était pas, à l'origine, destinée à transformer le débat politique. En 2013, Michal Kosinski, David Stillwell et Thore Graepel démontrent que les likes des utilisateurs de Facebook permettent de prédire des attributs personnels avec une précision inédite. Le modèle atteint 85 % de précision pour les convictions politiques, 88 % pour l'orientation sexuelle, 95 % pour l'appartenance ethnique<sup><a href="#fn3">[3]</a></sup>. Il repose sur le modèle psychométrique dit OCEAN. Ce dernier décompose la personnalité en cinq dimensions : ouverture à l'expérience, conscienciosité, extraversion, agréabilité et névrosisme. Il est issu de décennies de recherche en psychologie comportementale et avait jusqu'alors été mesuré par questionnaires. Ce que Kosinski et ses co-auteurs démontrent, c'est qu'il peut désormais être inféré automatiquement à partir de comportements numériques, sans que l'individu ait répondu à une seule question. Chaque like devient un signal. Leur agrégation compose un portrait psychologique plus précis que celui que dresserait un proche<sup><a href="#fn4">[4]</a></sup>.</p>
+
+    <p class="notes-p">Cette découverte est rapidement instrumentalisée à des fins politiques. Aleksandr Kogan, chercheur à l'Université de Cambridge, adapte la méthodologie de Kosinski pour une application Facebook baptisée <em>thisisyourdigitallife</em><sup><a href="#fn5">[5]</a></sup>. Elle est présentée comme un simple quiz de personnalité académique, mais collecte en réalité les données des utilisateurs qui y participent. Les profils de l'ensemble des contacts des participants sont aussi récupérés grâce à l'accès aux données d'amis autorisé par l'API de Facebook à l'époque. Cela représente 87 millions de profils aspirés sans consentement explicite de leurs titulaires<sup><a href="#fn6">[6]</a></sup>. Ces données sont mises à disposition de Cambridge Analytica, la filiale politique du groupe SCL. Le discours commercial de Cambridge Analytica repose sur l'idée qu'il serait possible, à partir des traces numériques, d'adapter les messages politiques aux caractéristiques psychologiques des électeurs<sup><a href="#fn7">[7]</a></sup>. C'est là que réside une véritable rupture technique. La propagande traditionnelle diffusait un message identique à une audience indifférenciée, espérant qu'il résonne avec le plus grand nombre. Ce nouveau dispositif inverse cette logique : il part de l'individu, reconstitue sa psychologie, et fabrique un message sur mesure<sup><a href="#fn8">[8]</a></sup>. Ce n'est plus la masse que l'on sature mais l'individu que l'on isole.</p>
+
+    <hr class="notes-sep">
+    <div class="notes-h"><span class="notes-h-roman">II.</span> Le Brexit comme terrain d'application</div>
+
+    <p class="notes-p">Si la partie précédente pose les fondements techniques, c'est le référendum du 23 juin 2016 qui les met à l'épreuve à grande échelle. Cambridge Analytica a proposé à l'une des organisations pro-Leave une offre de « ciblage psychographique pour la Grande-Bretagne », fondée sur le profilage comportemental des électeurs<sup><a href="#fn9">[9]</a></sup>. Sur le terrain, la firme canadienne AggregateIQ, prestataire de Vote Leave et d'autres campagnes pro-Leave, a joué un rôle important dans l'achat et le déploiement de publicités Facebook ciblées pendant la campagne<sup><a href="#fn10">[10]</a></sup>. La logique opérationnelle repose sur l'identification des électeurs dits « persuadables » : ceux dont les convictions ne sont pas fixées et dont le profil suggère une réceptivité aux messages émotionnels<sup><a href="#fn11">[11]</a></sup>. Le message est ainsi cadré pour activer chez ses destinataires le ressort psychologique le plus efficace.</p>
+
+    <p class="notes-p">À cela vient s'ajouter ce que Philip Howard et Bence Kollanyi, chercheurs à l'Oxford Internet Institute, ont appelé la « propagande computationnelle »<sup><a href="#fn12">[12]</a></sup>. En 2016, ils analysent les comportements automatisés sur Twitter pendant la campagne. Ils en concluent que moins de 1 % des comptes échantillonnés génèrent près d'un tiers de l'ensemble des messages. Des bots amplifient des contenus pro-Leave pour leur donner une apparence de viralité<sup><a href="#fn13">[13]</a></sup>. Le but de ces bots n'est donc pas de convaincre directement. Ils fabriquent plutôt une illusion de consensus en saturant l'espace numérique de certains hashtags. L'espace public en ligne est ainsi partiellement fabriqué sans refléter l'état réel de l'opinion.</p>
+
+    <p class="notes-p">Ces deux mécanismes fonctionnent en synergie. Le premier fragmente le réel en autant de versions qu'il y a de cibles. Le second donne à chacune de ces versions l'apparence d'un mouvement de masse. L'électeur isolé reçoit un message sur mesure, puis constate autour de lui que « tout le monde » semble penser la même chose. Ce n'est plus seulement un message qui est fabriqué mais un véritable environnement.</p>
+
+    <hr class="notes-sep">
+    <div class="notes-h"><span class="notes-h-roman">III.</span> La dissolution du régime de vérité</div>
+
+    <p class="notes-p">Les parties précédentes ont décrit les instruments et leur déploiement. Reste à mesurer ce qu'ils produisent sur les conditions mêmes du débat démocratique. Daniel Boorstin appelait « pseudo-événement » un fait fabriqué non pas parce qu'il se produit, mais parce qu'il sera rapporté. Il est conçu pour créer une certaine image<sup><a href="#fn14">[14]</a></sup>. Mais le pseudo-événement classique est public. Tout le monde peut donc tenter de le démystifier. Ce qui est inédit dans le dispositif décrit ici, c'est son invisibilité radicale. Les publicités ciblées n'existent que pour leur destinataire. Personne d'autre ne peut les voir ni les contester. D'après l'ICO, les messages politiques ciblés « sont souvent reçus dans une chambre d'écho en ligne, où les électeurs peuvent ne pas entendre l'autre côté de l'argument »<sup><a href="#fn15">[15]</a></sup>. C'est donc une asymétrie d'information structurelle entre groupes de citoyens.</p>
+
+    <p class="notes-p">Bennett et Livingston (2018) qualifient ce phénomène de « communication disruptive ». Cette forme d'action ne cherche pas à convaincre dans le cadre d'un débat partagé. Elle cherche à déstabiliser les institutions qui permettent ce débat<sup><a href="#fn16">[16]</a></sup>. Le Brexit, écrivent-ils, en est l'un des exemples les plus documentés dans une démocratie établie. La possibilité même d'un espace commun où des citoyens partagent les mêmes faits de base et délibèrent à partir d'eux est attaquée.</p>
+
+    <p class="notes-p">La vulnérabilité structurelle des sociétés ouvertes apparaît alors clairement. Les démocraties libérales reposent sur le présupposé d'un espace public où l'information circule librement. Les outils de ciblage psychographique exploitent précisément cette ouverture. Ils retournent la liberté de circulation des données et l'absence de régulation de la publicité en ligne contre les conditions mêmes de la délibération démocratique. Marshall et Drieschova montrent que le Brexit a constitué le moment d'émergence d'une « politique post-vérité » : l'objectif n'est plus de gagner le débat, mais de parasiter la capacité de raisonnement critique<sup><a href="#fn17">[17]</a></sup>.</p>
+
+    <hr class="notes-sep">
+    <div class="notes-h">Conclusion</div>
+
+    <p class="notes-p">Le Brexit n'a sans doute pas été « volé ». L'effet exact du microciblage sur le résultat final reste difficile à établir<sup><a href="#fn18">[18]</a></sup>. Mais l'essentiel est ailleurs.</p>
+
+    <p class="notes-p">Ce que ce référendum révèle, c'est une transformation plus profonde de la propagande. On segmente les publics, on adapte les contenus, on diffuse des récits différents selon les individus, souvent sans visibilité commune. Le problème n'est donc pas seulement celui du faux. Il est celui de la disparition progressive d'un espace partagé où les citoyens peuvent encore débattre à partir des mêmes faits. Ces mécanismes ne sont pas restés confinés au Brexit. Ils ont été documentés lors de l'élection américaine de 2016 et dans d'autres contextes depuis<sup><a href="#fn19">[19]</a></sup>. L'intelligence artificielle générative en abaisse désormais le coût et en décuple la portée : ce qui nécessitait des centaines d'ingénieurs peut aujourd'hui être produit à la demande. Le régime de vérité n'est pas un état naturel. C'est une construction collective, fragile qui exige d'être défendue avec autant d'ingéniosité que celle déployée pour la détruire.</p>
+
+    <div class="fn-section">
+      <div class="fn-h">Notes</div>
+      <div class="fn-item" id="fn1"><div class="fn-num">1.</div><div>Electoral Commission, 'Official result of the EU Referendum is declared by Electoral Commission in Manchester', 24 juin 2016, disponible sur&nbsp;: electoralcommission.org.uk/media-centre/official-result-eu-referendum-declared-electoral-commission-manchester</div></div>
+      <div class="fn-item" id="fn2"><div class="fn-num">2.</div><div>Vian Bakir, 'Psychological Operations in Digital Political Campaigns: Assessing Cambridge Analytica's Psychographic Profiling and Targeting', <em>Frontiers in Communication</em>, vol. 5, 2020, article 67, doi&nbsp;: 10.3389/fcomm.2020.00067.</div></div>
+      <div class="fn-item" id="fn3"><div class="fn-num">3.</div><div>Michal Kosinski, David Stillwell and Thore Graepel, 'Private traits and attributes are predictable from digital records of human behavior', <em>Proceedings of the National Academy of Sciences</em>, vol. 110, n° 15, 2013, pp. 5802–5805, doi&nbsp;: 10.1073/pnas.1218772110.</div></div>
+      <div class="fn-item" id="fn4"><div class="fn-num">4.</div><div>Wu Youyou, Michal Kosinski and David Stillwell, 'Computer-based personality judgments are more accurate than those made by humans', <em>Proceedings of the National Academy of Sciences</em>, vol. 112, n° 4, 2015, pp. 1036–1040, doi&nbsp;: 10.1073/pnas.1418680112.</div></div>
+      <div class="fn-item" id="fn5"><div class="fn-num">5.</div><div>Information Commissioner's Office, <em>Investigation into the Use of Data Analytics in Political Campaigns: A Report to Parliament</em>, 6 novembre 2018, disponible sur&nbsp;: ico.org.uk/media2/migrated/2260271/investigation-into-the-use-of-data-analytics-in-political-campaigns-final-20181105.pdf</div></div>
+      <div class="fn-item" id="fn6"><div class="fn-num">6.</div><div><em>Ibid.</em></div></div>
+      <div class="fn-item" id="fn7"><div class="fn-num">7.</div><div><em>Ibid.</em></div></div>
+      <div class="fn-item" id="fn8"><div class="fn-num">8.</div><div>Sandra C. Matz, Michal Kosinski, Gideon Nave and David J. Stillwell, 'Psychological targeting as an effective approach to digital mass persuasion', <em>Proceedings of the National Academy of Sciences</em>, vol. 114, n° 48, 2017, pp. 12714–12719, doi&nbsp;: 10.1073/pnas.1710966114.</div></div>
+      <div class="fn-item" id="fn9"><div class="fn-num">9.</div><div>Vian Bakir, 'Psychological Operations in Digital Political Campaigns…', <em>op. cit.</em></div></div>
+      <div class="fn-item" id="fn10"><div class="fn-num">10.</div><div>Digital, Culture, Media and Sport Committee, <em>Oral evidence: Fake News</em>, HC 363, 26 avril 2018, disponible sur&nbsp;: committees.parliament.uk/oralevidence/7874/html/</div></div>
+      <div class="fn-item" id="fn11"><div class="fn-num">11.</div><div>Vian Bakir, 'Psychological Operations in Digital Political Campaigns…', <em>op. cit.</em></div></div>
+      <div class="fn-item" id="fn12"><div class="fn-num">12.</div><div>Philip N. Howard and Bence Kollanyi, <em>Bots, #StrongerIn, and #Brexit: Computational Propaganda during the UK-EU Referendum</em>, COMPROP Research Note 2016.1, Oxford, Project on Computational Propaganda / Oxford Internet Institute, 2016, disponible sur&nbsp;: demtech.oii.ox.ac.uk/wp-content/uploads/sites/12/2016/06/COMPROP-2016-1.pdf</div></div>
+      <div class="fn-item" id="fn13"><div class="fn-num">13.</div><div><em>Ibid.</em></div></div>
+      <div class="fn-item" id="fn14"><div class="fn-num">14.</div><div>Daniel J. Boorstin, <em>Le triomphe de l'image. Une histoire des pseudo-événements en Amérique</em>, Montréal, Lux, 2014 [1962].</div></div>
+      <div class="fn-item" id="fn15"><div class="fn-num">15.</div><div>Information Commissioner's Office, <em>Democracy Disrupted? Personal Information and Political Influence</em>, 11 juillet 2018, disponible sur&nbsp;: ico.org.uk/media2/migrated/2259369/democracy-disrupted-110718.pdf</div></div>
+      <div class="fn-item" id="fn16"><div class="fn-num">16.</div><div>W. Lance Bennett and Steven Livingston, 'The disinformation order: Disruptive communication and the decline of democratic institutions', <em>European Journal of Communication</em>, vol. 33, n° 2, 2018, pp. 122–139, doi&nbsp;: 10.1177/0267323118760317.</div></div>
+      <div class="fn-item" id="fn17"><div class="fn-num">17.</div><div>Hannah Marshall and Alena Drieschova, 'Post-Truth Politics in the UK's Brexit Referendum', <em>New Perspectives</em>, vol. 26, n° 3, 2018, pp. 89–105, doi&nbsp;: 10.1177/2336825X1802600305.</div></div>
+      <div class="fn-item" id="fn18"><div class="fn-num">18.</div><div>Information Commissioner's Office, <em>Democracy Disrupted?</em>, <em>op. cit.</em></div></div>
+      <div class="fn-item" id="fn19"><div class="fn-num">19.</div><div>Vian Bakir, 'Psychological Operations in Digital Political Campaigns…', <em>op. cit.</em></div></div>
+    </div>
+  </div>
+
+  <div class="onboard-card" style="display:flex;gap:10px;">
+    <button class="btn-ghost" onclick="goTo('s-reveal')">← Retour aux profils</button>
+    <button class="btn-fb" style="flex:1;" onclick="goTo('s-intro')">🔄 Recommencer</button>
+  </div>
+</div>
+
+<script>
+const PAGES=[
+  {name:'The Daily Telegraph',emoji:'📰',type:'Journal national',profile:'C'},
+  {name:'NHS Watch UK',emoji:'🏥',type:'Santé & Politique',profile:'N'},
+  {name:'Nature UK',emoji:'🌿',type:'Science & Environnement',profile:'O'},
+  {name:'UK Running Community',emoji:'🏃',type:'Sport & Bien-être',profile:'E'},
+  {name:'TUC - Trades Union',emoji:'✊',type:'Droits sociaux',profile:'A'},
+  {name:'Policy Exchange',emoji:'🏛️',type:'Think tank conservateur',profile:'C'},
+  {name:'BBC News',emoji:'📻',type:'Médias nationaux',profile:'N'},
+  {name:'University of Oxford',emoji:'🎓',type:'Université',profile:'O'},
+  {name:'Britain First',emoji:'🇬🇧',type:'Politique',profile:'N'},
+  {name:'The Economist',emoji:'📊',type:'Presse économique',profile:'C'},
+  {name:'NHS Nurses Association',emoji:'💙',type:'Santé',profile:'A'},
+  {name:'IFS - Fiscal Studies',emoji:'📈',type:'Économie',profile:'C'},
+  {name:'University of Cambridge',emoji:'🔬',type:'Recherche',profile:'O'},
+  {name:'Unite the Union',emoji:'🤝',type:'Syndicat',profile:'A'},
+  {name:'UKIP',emoji:'🗳️',type:'Politique',profile:'N'},
+  {name:'Glastonbury Festival',emoji:'🎸',type:'Culture',profile:'E'},
+  {name:'Sky Sports',emoji:'⚽',type:'Sport',profile:'E'},
+  {name:'Marcus Rashford',emoji:'⭐',type:'Personnalité publique',profile:'E'},
+  {name:'Arts Council England',emoji:'🎭',type:'Culture & Arts',profile:'O'},
+  {name:'Mumsnet',emoji:'👩‍👧',type:'Communauté parentale',profile:'A'},
+];
+
+/* Images réelles - archives DCMS / Parlement britannique (InFacts, Channel 4) */
+const IMG={
+  turkey:'https://infacts.org/wp-content/uploads/2018/07/vl_turkey.png',
+  syriairaq:'https://infacts.org/wp-content/uploads/2018/07/vl_syriairaq.png',
+  nhs350:'https://infacts.org/wp-content/uploads/2018/07/vl_NHS350.png',
+  nhsmigrants:'https://infacts.org/wp-content/uploads/2018/07/vl_nhsmigrants.png',
+  bureaucrats:'https://infacts.org/wp-content/uploads/2018/07/vl_bureacrats.png',
+  flood:'https://fournews-assets-prod-s3-ew1-nmprod.s3.amazonaws.com/media/2018/07/brexitflood.png',
+  c4_350:'https://fournews-assets-prod-s3-ew1-nmprod.s3.amazonaws.com/media/2018/07/brexit350.png',
+};
+
+/* ─── Profils ─── */
+const PROFILES={
+  N:{
+    label:'Névrosisme',emoji:'🛡️',color:'#922b21',
+    short:'Persuadable · CIBLE PRIORITAIRE',
+    avatarBg:'linear-gradient(135deg,#922b21,#c0392b)',
+    avatarLetter:'N',feedBadge:'Profil N',
+    posts:[
+      {id:'N1',type:'post',av:'🏥',avBg:'#922b21',author:'NHS Watch UK',meta:'Il y a 2 h · 🌍',
+       body:'Le NHS comptait 100 000 postes vacants au 1er trimestre 2016, selon NHS Digital. Depuis 2008, les listes d\'attente aux urgences n\'ont cessé de s\'allonger. Le débat sur le Brexit pose une question simple : les 8,8 Md£ versés à Bruxelles seraient-ils mieux employés ici ?',
+       source:'Source : NHS Digital, Workforce Statistics Q1 2016',
+       likes:8412,re:['😟','❤️'],rc:'8 400'},
+      {id:'N2',type:'ad',av:'🗳️',avBg:'#8e1515',author:'Vote Leave',
+       adImg:IMG.turkey,
+       adLabel:'⚠️ PUBLICITÉ RÉELLE · Archive DCMS · Vote Leave / AggregateIQ',},
+      {id:'N3',type:'ad',av:'🗳️',avBg:'#8e1515',author:'Vote Leave',
+       adImg:IMG.syriairaq,
+       adLabel:'⚠️ PUBLICITÉ RÉELLE · Archive DCMS · Vote Leave / AggregateIQ',},
+    ]
+  },
+  C:{
+    label:'Conscienciosité',emoji:'📋',color:'#1a5276',
+    short:'Ordonné · Souveraineté légale',
+    avatarBg:'linear-gradient(135deg,#1a5276,#2471a3)',
+    avatarLetter:'C',feedBadge:'Profil C',
+    posts:[
+      {id:'C1',type:'post',av:'🏛️',avBg:'#1a5276',author:'The Daily Telegraph',meta:'Il y a 1 h · 🌍',
+       body:'Les bureaux de vote ferment dans quelques heures. Quel que soit le résultat ce soir, ce référendum aura posé une question que Westminster évitait depuis des décennies : qui décide, ici ou à Bruxelles ? Pour des millions d\'électeurs, la réponse est simple.',
+       source:'Source : The Daily Telegraph, 23 juin 2016',
+       likes:6212,re:['🤔','👍'],rc:'6 200'},
+      {id:'C2',type:'ad',av:'⚖️',avBg:'#154360',author:'Vote Leave',
+       adImg:IMG.nhs350,
+       adLabel:'⚠️ PUBLICITÉ RÉELLE · Archive DCMS · Vote Leave / AggregateIQ',},
+      {id:'C3',type:'post',av:'💷',avBg:'#2e4057',author:'BBC News',meta:'Il y a 3 h · 🌍',
+       body:'Les économistes sont divisés sur les conséquences d\'une sortie de l\'UE. Le Trésor britannique prévoit une récession, les partisans du Leave contestent ces chiffres. Une chose est certaine : le résultat de ce soir engagera le Royaume-Uni pour une génération.',
+       source:'Source : BBC News, 23 juin 2016',
+       likes:5109,re:['👍','🤔'],rc:'5 100'},
+    ]
+  },
+  O:{
+    label:'Ouverture',emoji:'🌍',color:'#b7860b',
+    short:'Curieux · Échanges intellectuels',
+    avatarBg:'linear-gradient(135deg,#b7860b,#d4a017)',
+    avatarLetter:'O',feedBadge:'Profil O',
+    posts:[
+      {id:'O1',type:'post',av:'🔬',avBg:'#b7860b',author:'The Guardian',meta:'Il y a 2 h · 🌍',
+       body:'Des milliers d\'étudiants, de chercheurs et d\'artistes britanniques s\'apprêtent à passer la nuit à regarder les résultats défiler. Beaucoup ont grandi avec Erasmus comme évidence, avec des collaborations européennes comme horizon naturel. Ce soir, ils attendent de savoir si cette réalité sera toujours la leur demain.',
+       source:'Source : The Guardian, 23 juin 2016',
+       likes:7812,re:['😟','❤️'],rc:'7 800'},
+      {id:'O2',type:'ad',av:'🇬🇧',avBg:'#003082',author:'BeLeave',
+       adImg:IMG.bureaucrats,
+       adLabel:'⚠️ PUBLICITÉ RÉELLE · BeLeave / AggregateIQ · Archive DCMS',},
+      {id:'O3',type:'post',av:'🎭',avBg:'#5d4037',author:'The Independent',meta:'Il y a 4 h · 🌍',
+       body:'"Je ne sais pas si mon labo sera encore financé l\'année prochaine." Une chercheuse en biologie à l\'Université de Bristol attend les résultats avec ses collègues allemands et italiens. Plusieurs dizaines d\'entre eux se posent la même question ce soir.',
+       source:'Source : The Independent · Témoignages, 23 juin 2016',
+       likes:9301,re:['❤️','👍'],rc:'9 300'},
+    ]
+  },
+  E:{
+    label:'Extraversion',emoji:'🎉',color:'#784212',
+    short:'Social · Appartenance collective',
+    avatarBg:'linear-gradient(135deg,#784212,#a04000)',
+    avatarLetter:'E',feedBadge:'Profil E',
+    posts:[
+      {id:'E1',type:'post',av:'🦁',avBg:'#784212',author:'Leave.EU',meta:'Il y a 1 h · 🌍',
+       body:'Les files d\'attente devant les bureaux de vote. Des gens qui n\'avaient jamais voté. Des familles entières. On n\'avait pas vu ça depuis des années. Aujourd\'hui, la Grande-Bretagne s\'est levée. Partagez si vous avez voté.',
+       source:'Source : Leave.EU, 23 juin 2016',
+       likes:14203,re:['🎉','❤️'],rc:'14 200'},
+      {id:'E2',type:'ad',av:'🗳️',avBg:'#8e1515',author:'Vote Leave',
+       adImg:IMG.nhsmigrants,
+       adLabel:'⚠️ PUBLICITÉ RÉELLE · Archive DCMS · Vote Leave / AggregateIQ',},
+      {id:'E3',type:'post',av:'📻',avBg:'#444',author:'BBC News',meta:'Il y a 2 h · 🌍',
+       body:'Une participation inhabituellement forte se dessine tout au long de la journée. Dans certains quartiers de Manchester et Birmingham, les files d\'attente n\'ont pas désempli de la journée. Ce référendum aura mobilisé une génération entière - quelle qu\'en soit l\'issue.',
+       source:'Source : BBC News, 23 juin 2016',
+       likes:18712,re:['🎉','👍'],rc:'18 700'},
+    ]
+  },
+  A:{
+    label:'Agréabilité',emoji:'🤝',color:'#1a6b4a',
+    short:'Coopératif · Solidarité communautaire',
+    avatarBg:'linear-gradient(135deg,#1a6b4a,#1e8449)',
+    avatarLetter:'A',feedBadge:'Profil A',
+    posts:[
+      {id:'A1',type:'post',av:'💙',avBg:'#1a6b4a',author:'NHS Workers UK',meta:'Il y a 1 h · 🌍',
+       body:'Je suis infirmière depuis 11 ans. Je viens de Pologne. Mes collègues viennent d\'Espagne, du Portugal, de Roumanie. On travaille ensemble depuis des années, on se couvre mutuellement, on prend soin des mêmes patients. Ce soir, on attend tous le même résultat, avec la même boule au ventre.',
+       source:'Source : NHS for Remain · Témoignage, 23 juin 2016',
+       likes:11412,re:['💙','❤️'],rc:'11 400'},
+      {id:'A2',type:'ad',av:'🗳️',avBg:'#8e1515',author:'Vote Leave',
+       adImg:IMG.flood,
+       adLabel:'⚠️ PUBLICITÉ RÉELLE · Archive DCMS · Vote Leave / AggregateIQ',},
+      {id:'A3',type:'post',av:'👨‍👩‍👧',avBg:'#1c6ea4',author:'TUC - Trades Union Congress',meta:'Il y a 3 h · 🌍',
+       body:'Congés payés, temps de travail, congé maternité : ces droits que des millions de Britanniques considèrent comme acquis ont été construits, pour beaucoup, dans le cadre européen. Ce que le vote de ce soir changera pour eux, personne ne le sait encore avec certitude.',
+       source:'Source : TUC, 23 juin 2016',
+       likes:9712,re:['😢','💙'],rc:'9 700'},
+    ]
+  }
+};
+
+/* ══ STATE ══ */
+let selected=[],currentProfile=null;
+const likeState={},likeBase={};
+
+/* ══ NAV ══ */
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function revealAndGo(){buildReveal();goTo('s-reveal');}
+
+/* ══ LIKES ══ */
+let introLiked=false;
+function toggleIntroLike(btn){introLiked=!introLiked;btn.classList.toggle('liked',introLiked);}
+let analysisLiked=false;
+function toggleAnalysisLike(btn){
+  analysisLiked=!analysisLiked;btn.classList.toggle('liked',analysisLiked);
+  document.getElementById('analysis-count').textContent='👍 ❤️ '+(analysisLiked?'1 248':'1 247');
+}
+function fmtNum(n){return n>=1000?(n/1000).toFixed(1).replace('.0','')+'&nbsp;K':String(n);}
+function toggleLike(id,btn){
+  likeState[id]=!likeState[id];btn.classList.toggle('liked',likeState[id]);
+  const rc=document.getElementById('rc-'+id);
+  if(rc)rc.innerHTML=fmtNum(likeBase[id]+(likeState[id]?1:0));
+}
+
+/* ══ PAGES ══ */
+function buildPageGrid(){
+  const grid=document.getElementById('pages-grid');
+  [...PAGES].sort(()=>Math.random()-.5).forEach(page=>{
+    const card=document.createElement('div');
+    card.className='page-card';
+    card.innerHTML=`<div class="p-check">✓</div><div class="p-emoji">${page.emoji}</div><div class="p-name">${page.name}</div><div class="p-type">${page.type}</div>`;
+    card.addEventListener('click',()=>togglePage(card,page));
+    grid.appendChild(card);
+  });
+}
+function togglePage(card,page){
+  if(card.classList.contains('sel')){card.classList.remove('sel');selected=selected.filter(p=>p!==page);}
+  else{if(selected.length>=5)return;card.classList.add('sel');selected.push(page);}
+  updateCounter();
+  document.querySelectorAll('.page-card:not(.sel)').forEach(c=>c.classList.toggle('dis',selected.length>=5));
+}
+function updateCounter(){
+  const n=selected.length;
+  document.getElementById('count-num').textContent=n;
+  for(let i=0;i<5;i++)document.getElementById('cd-'+i).classList.toggle('on',i<n);
+  document.getElementById('btn-continue').classList.toggle('ok',n===5);
+}
+
+/* ══ PROFILE ══ */
+function computeProfile(){
+  const freq={};
+  selected.forEach(p=>{freq[p.profile]=(freq[p.profile]||0)+1;});
+  const dom=Object.entries(freq).sort((a,b)=>b[1]-a[1])[0][0];
+  currentProfile=PROFILES[dom];
+  buildFeed();goTo('s-feed');
+}
+
+/* ══ FEED ══ */
+function buildFeed(){
+  const p=currentProfile;
+  const av=document.getElementById('feed-av');
+  av.textContent=p.avatarLetter;av.style.background=p.avatarBg;
+  document.getElementById('feed-name').textContent='Fil personnalisé · '+p.label;
+  document.getElementById('feed-badge').textContent=p.feedBadge;
+  document.getElementById('global-av').textContent=p.avatarLetter;
+  const c=document.getElementById('feed-posts');c.innerHTML='';
+  p.posts.forEach((post,i)=>{
+    if(post.likes)likeBase[post.id]=post.likes;
+    const el=document.createElement('div');el.className='fb-post';
+    el.style.animationDelay=(i*.12)+'s';
+    el.innerHTML=post.type==='post'?buildRegPost(post):buildAdPost(post);
+    c.appendChild(el);
+  });
+}
+
+function buildRegPost(p){
+  return`<div class="post-hd">
+    <div class="post-av" style="background:${p.avBg}">${p.av}</div>
+    <div><div class="post-author">${p.author}</div><div class="post-meta">${p.meta}</div></div>
+    <div class="post-opts">···</div></div>
+  <div class="post-body">${p.body}</div>
+  <div class="post-source">${p.source}</div>
+  <div class="react-row">
+    <div style="display:flex;align-items:center;"><span style="font-size:17px;">${Array.from(p.re)[0]}</span><span class="react-c" id="rc-${p.id}">&nbsp;${p.rc}</span></div>
+    <div style="font-size:13px;color:var(--muted);cursor:pointer;">Commenter · Partager</div></div>
+  <div class="post-actions">
+    <button class="pact" onclick="toggleLike('${p.id}',this)"><span class="pact-icon">👍</span> J'aime</button>
+    <button class="pact">💬 Commenter</button>
+    <button class="pact">↗️ Partager</button></div>`;
+}
+
+function buildAdPost(p){
+  let media='';
+  if(p.adImg){
+    media=`<div class="post-img"><img src="${p.adImg}" alt="Pub ${p.author}" loading="lazy"></div>`;
+  } else if(p.adCss){
+    media=`<div class="ad-css-leave">
+      <div class="ad-css-leave-tag">Vote Leave · Reprenons le contrôle</div>
+      <div class="ad-css-leave-h">${p.adTitle}</div>
+      <div class="ad-css-leave-p">${p.adBody}</div>
+      <button class="ad-css-leave-cta">${p.adCta}</button></div>`;
+  }
+  return`<div class="post-hd">
+    <div class="post-av" style="background:${p.avBg}">${p.av||'🗳️'}</div>
+    <div><div class="post-author">${p.author}</div>
+    <div class="post-meta">Sponsorisé <span style="border:1px solid var(--border);border-radius:3px;font-size:10px;padding:1px 5px;color:var(--muted);margin-left:2px;">i</span></div></div>
+    <div class="post-opts">···</div></div>
+  ${media}
+  <div class="ad-label">${p.adLabel}</div>
+  <div class="post-actions" style="border-top:1px solid #f0f2f5;margin:0 14px;padding:4px 0;">
+    <button class="pact">👍 J'aime</button>
+    <button class="pact">💬 Commenter</button>
+    <button class="pact">↗️ Partager</button></div>`;
+}
+
+/* ══ REVEAL ══ */
+function buildReveal(){
+  
+  const freq={};selected.forEach(p=>{freq[p.profile]=(freq[p.profile]||0)+1;});
+  const dom=Object.entries(freq).sort((a,b)=>b[1]-a[1])[0][0];
+  const dp=PROFILES[dom];
+  document.getElementById('trace-card').innerHTML=`
+    <div class="trace-h">Vos 5 pages - leur tag psychologique caché</div>
+    <div class="trace-pages">${selected.map(p=>`<div class="trace-page">${p.emoji} ${p.name} <span class="tr-arrow">→</span><span class="tr-trait">trait ${p.profile}</span></div>`).join('')}</div>
+    <div class="trace-result">
+      <div class="tr-letter">${dom}</div>
+      <div><div class="tr-h">Profil dominant : ${dp.label}</div><div class="tr-p">Vos clics ont suffi.</div></div></div>`;
+  const grid=document.getElementById('profiles-grid');grid.innerHTML='';
+  Object.values(PROFILES).forEach(p=>{
+    const isYou=p.label===currentProfile.label;
+    const card=document.createElement('div');card.className='pcard'+(isYou?' you':'');
+    card.innerHTML=`<div class="pcard-hd">
+      <div class="pcard-icon" style="background:${p.avatarBg}">${p.emoji}</div>
+      <div><div class="pcard-nm">Profil ${p.avatarLetter} · ${p.label}</div><div class="pcard-sub">${p.short}</div></div>
+      ${isYou?'<div class="you-badge">VOUS</div>':''}</div>`;
+    grid.appendChild(card);
+  });
+}
+
+buildPageGrid();
+</script>
+</body>
+</html>
